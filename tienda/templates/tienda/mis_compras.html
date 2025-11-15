@@ -1,0 +1,108 @@
+<!-- tienda/templates/tienda/mis_compras.html -->
+{% extends 'tienda/base.html' %}
+
+{% block title %}Mis Compras - Sistema Tienda{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-shopping-bag"></i> Mis Compras</h2>
+        <p class="text-muted">Historial de todas tus compras realizadas</p>
+    </div>
+</div>
+
+<!-- Resumen de Compras -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-shopping-cart"></i> Total de Compras</h5>
+                <h2 class="mb-0">{{ cantidad_compras }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-dollar-sign"></i> Total Gastado</h5>
+                <h2 class="mb-0">${{ total_compras|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Compras -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Historial de Compras</h5>
+    </div>
+    <div class="card-body">
+        {% if compras %}
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unit.</th>
+                        <th>Total</th>
+                        <th>Vendedor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for compra in compras %}
+                    <tr>
+                        <td>{{ compra.id }}</td>
+                        <td>{{ compra.fecha_venta|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            {% if compra.producto %}
+                                <strong>{{ compra.producto.nombre }}</strong>
+                            {% else %}
+                                <em class="text-muted">Producto eliminado</em>
+                            {% endif %}
+                        </td>
+                        <td>{{ compra.cantidad }}</td>
+                        <td>
+                            {% if compra.producto %}
+                                ${{ compra.producto.precio|floatformat:2 }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td><strong>${{ compra.total|floatformat:2 }}</strong></td>
+                        <td>
+                            {% if compra.vendedor %}
+                                {{ compra.vendedor.username }}
+                            {% else %}
+                                <em class="text-muted">N/A</em>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle fa-2x mb-2"></i>
+            <h5>No tienes compras registradas</h5>
+            <p>Cuando realices compras, aparecerán aquí.</p>
+            <a href="{% url 'producto_lista' %}" class="btn btn-primary">
+                <i class="fas fa-shopping-cart"></i> Ver Productos
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if not cliente %}
+<div class="alert alert-warning mt-4">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>Nota:</strong> Para poder realizar compras, necesitas completar tu perfil de cliente.
+    <a href="{% url 'mi_perfil' %}" class="alert-link">Ir a Mi Perfil</a>
+</div>
+{% endif %}
+
+{% endblock %}

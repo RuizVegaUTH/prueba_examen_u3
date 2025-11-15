@@ -1,0 +1,86 @@
+<!-- tienda/templates/tienda/producto_lista.html -->
+{% extends 'tienda/base.html' %}
+
+{% block title %}Lista de Productos{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1><i class="fas fa-box"></i> 
+        {% if user.perfil.rol == 'cliente' %}
+            Catálogo de Productos ({{ productos|length }})
+        {% else %}
+            Gestión de Productos ({{ productos|length }})
+        {% endif %}
+    </h1>
+</div>
+
+{% if user.is_superuser or user.perfil.rol == 'gerente' or user.perfil.rol == 'administrador' %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'producto_crear' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> Nuevo Producto
+    </a>
+</div>
+{% endif %}
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Precio Venta</th>
+                        <th>Stock</th>
+                        <th>Categoría</th>
+                        {% if user.is_superuser or user.perfil.rol == 'gerente' or user.perfil.rol == 'administrador' %}
+                        <th class="text-center">Acciones</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos %}
+                    <tr>
+                        <td>{{ producto.id }}</td>
+                        <td><strong>{{ producto.nombre }}</strong></td>
+                        <td>${{ producto.precio|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge {% if producto.stock < 10 %}bg-danger{% elif producto.stock < 20 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                {{ producto.stock }}
+                            </span>
+                        </td>
+                        <td>{{ producto.categoria.nombre }}</td>
+                        {% if user.is_superuser or user.perfil.rol == 'gerente' or user.perfil.rol == 'administrador' %}
+                        <td class="text-center">
+                            <a href="{% url 'producto_editar' producto.pk %}" class="btn btn-sm btn-primary me-1" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                            <a href="{% url 'producto_eliminar' producto.pk %}" class="btn btn-sm btn-danger" title="Eliminar">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if user.is_superuser or user.perfil.rol == 'gerente' or user.perfil.rol == 'administrador' %}6{% else %}5{% endif %}" class="text-center text-muted">
+                            <i class="fas fa-info-circle"></i> No hay productos activos registrados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if user.perfil.rol == 'cliente' %}
+<div class="alert alert-info mt-4">
+    <i class="fas fa-info-circle"></i>
+    <strong>Información:</strong> Estás viendo el catálogo de productos disponibles. 
+    Para realizar una compra, contacta con un vendedor.
+</div>
+{% endif %}
+
+{% endblock %}

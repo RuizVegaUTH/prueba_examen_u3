@@ -1,0 +1,112 @@
+{% extends 'tienda/base.html' %}
+{% block title %}Dashboard - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4 text-center">Panel de Control (Dashboard)</h1>
+    
+    <div class="row g-4">
+
+        <!-- Tarjeta de Productos -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card text-white bg-success shadow-lg">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Productos Activos</h5>
+                            <p class="card-text fs-2">{{ total_productos }}</p>
+                        </div>
+                        <i class="fas fa-box-open fa-3x"></i>
+                    </div>
+                    <a href="{% url 'producto_lista' %}" class="btn btn-outline-light mt-3 w-100">Ver Productos</a>
+                </div>
+            </div>
+        </div>
+
+<!-- Tarjeta de Categorías -->
+<div class="col-md-6 col-lg-4">
+    <div class="card text-white bg-info shadow-lg">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    {% if user.perfil.rol == 'cliente' %}
+                        <h5 class="card-title">Categorías</h5>
+                    {% else %}
+                        <h5 class="card-title">Total Categorías</h5>
+                    {% endif %}
+                    <p class="card-text fs-2">{{ total_categorias }}</p>
+                </div>
+                <i class="fas fa-tags fa-3x"></i>
+            </div>
+
+            {% if user.perfil.rol == 'cliente' %}
+                <a href="{% url 'categoria_lista' %}" class="btn btn-outline-light mt-3 w-100">
+                    Ir a Categorías
+                </a>
+            {% else %}
+                <a href="{% url 'categoria_lista' %}" class="btn btn-outline-light mt-3 w-100">
+                    Administrar Categorías
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+        <!-- TARJETA ESPECIAL SEGÚN ROL -->
+        {% if user.perfil.rol == 'cliente' %}
+
+            <!-- SOLO CLIENTE: MIS COMPRAS -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card text-white bg-primary shadow-lg">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="card-title">Mis Compras</h5>
+                                <p class="card-text fs-2">$</p>
+                            </div>
+                            <i class="fas fa-shopping-bag fa-3x"></i>
+                        </div>
+                        <a href="{% url 'mis_compras' %}" class="btn btn-outline-light mt-3 w-100">Ir a mis Compras</a>
+                    </div>
+                </div>
+            </div>
+
+        {% else %}
+
+            <!-- ADMIN, GERENTE, VENDEDOR: VENTAS DE HOY -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card text-white bg-warning shadow-lg">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="card-title">Ventas de Hoy</h5>
+                                <p class="card-text fs-2">$ {{ total_ventas_hoy|floatformat:2 }}</p>
+                            </div>
+                            <i class="fas fa-chart-line fa-3x"></i>
+                        </div>
+                        <a href="{% url 'ventas_hoy_lista' %}" class="btn btn-outline-light mt-3 w-100">Ver Reporte</a>
+                    </div>
+                </div>
+            </div>
+
+        {% endif %}
+    </div>
+
+    <!-- ACCIONES RÁPIDAS (SOLO para admin, superuser y gerente) -->
+    {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'gerente' %}
+    <div class="mt-5 p-4 bg-light border rounded">
+        <h4>Acciones Rápidas</h4>
+
+        <a href="{% url 'producto_crear' %}" class="btn btn-primary me-2">
+            <i class="fas fa-plus"></i> Añadir Producto
+        </a>
+
+        <a href="{% url 'cliente_crear' %}" class="btn btn-secondary me-2">
+            <i class="fas fa-user-plus"></i> Registrar Cliente
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
